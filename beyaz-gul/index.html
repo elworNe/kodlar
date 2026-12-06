@@ -53,8 +53,8 @@ const VARSAYILAN_PALET = 'bordo';
 
 const RENK = {
   icPembe: ['#df5d83', '#f79bb5', '#fffdf9'],
-  polenSap: '#d9d3a8',
-  polenUc: '#e69a28',
+  polenSap: '#e6dfb8',
+  polenUc: '#f09d24',
   yesil: ['#132a17', '#264f2c', '#447f45', '#86b874'],
   sap: ['#1d3a20', '#2f5a33', '#5c8f55']
 };
@@ -242,66 +242,4 @@ function yuzeyKur(g, yi, aci, p, sekil) {
         const profil = Math.sin(Math.PI * Math.pow(sinirla(f * 0.92 + 0.05), 0.75)) * (1 - 0.48 * Math.pow(f, 2.2));
         yariAci = p.genislik * 0.5 * profil;
       } else {
-        yariAci = p.genislik / 2 * Math.pow(Math.sin(Math.PI * Math.min(0.999, 0.12 + f * 0.88)), 0.7) * (1 - f * 0.55);
-      }
-      const oluk = sekil === 0 ? (1 - uAbs * uAbs) * Math.sin(Math.PI * sinirla(f)) * p.boy * 0.055 * p.kase : 0;
-      const rulo = p.rulo * Math.pow(uAbs, 2.2) * Math.pow(f, 1.3);
-      const r = Math.max(rho + Math.cos(phiS) * (rulo + oluk), 0.004);
-      const hh = h - Math.sin(phiS) * (rulo + oluk);
-      const a = aci + u * yariAci;
-      const k = taban + i * (SV + 1) + j;
-      dizi[k * 3] = r * Math.cos(a); dizi[k * 3 + 1] = hh; dizi[k * 3 + 2] = r * Math.sin(a);
-      bilgi[k * 4] = j / SV;
-      bilgi[k * 4 + 1] = u;
-      bilgi[k * 4 + 2] = sekil === 0 ? p.t : 1;
-      bilgi[k * 4 + 3] = sekil;
-    }
-  }
-}
-
-function normalleriKur(g) {
-  const SU = g.su, SV = g.sv;
-  const d = g.konum, nr = g.normal;
-  for (let s = 0; s < g.yapraklar.length; s++) {
-    const tb = s * g.kose;
-    for (let i = 0; i <= SU; i++) for (let j = 0; j <= SV; j++) {
-      const i0 = Math.max(0, i - 1), i1 = Math.min(SU, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(SV, j + 1);
-      const p = (tb + i1 * (SV + 1) + j) * 3, m = (tb + i0 * (SV + 1) + j) * 3;
-      const q = (tb + i * (SV + 1) + j1) * 3, w = (tb + i * (SV + 1) + j0) * 3;
-      const ux = d[p] - d[m], uy = d[p + 1] - d[m + 1], uz = d[p + 2] - d[m + 2];
-      const vx = d[q] - d[w], vy = d[q + 1] - d[w + 1], vz = d[q + 2] - d[w + 2];
-      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-      const l = Math.hypot(nx, ny, nz) || 1;
-      const k = (tb + i * (SV + 1) + j) * 3;
-      nr[k] = nx / l; nr[k + 1] = ny / l; nr[k + 2] = nz / l;
-    }
-  }
-}
-
-function gulKur(g, zaman) {
-  const tomBas = AYARLAR.sapSuresi * 0.75 + g.gecikme * 0.4;
-  const tom = yumusak(ilerleme(zaman, tomBas, AYARLAR.tomurcukSuresi));
-  g.gorunur = tom > 0;
-  if (!g.gorunur) return;
-  const acBas = tomBas + AYARLAR.tomurcukSuresi * 0.7 + g.gecikme * 0.6;
-  const ac = ilerleme(zaman, acBas, AYARLAR.acilmaSuresi * (0.6 + 0.4 * g.hedef)) * g.hedef;
-  g.boyNow = g.boy * (0.2 + 0.8 * tom);
-  g.acNow = ac;
-  matrisKur(g, zaman);
-  const canakAc = akici(ilerleme(zaman, acBas - 0.3, 1.4)) * (0.35 + 0.65 * Math.min(1, g.hedef * 1.6));
-  const durum = ac * 1000 + canakAc;
-  const tepe = uygula(g, 0, -0.2, 0);
-  g.sapUcu = [tepe[0], tepe[1]];
-  if (durum === g.sonDurum) return;
-  g.sonDurum = durum;
-  g.yenilendi = true;
-  g.yapraklar.forEach((y, yi) => {
-    if (y.tur === 0) {
-      const k = akici(ilerleme(ac, y.baslama, 0.46));
-      const p = { t: y.t };
-      for (const ad in y.tomurcuk) p[ad] = ara(y.tomurcuk[ad], y.acik[ad], k);
-      yuzeyKur(g, yi, y.aci, p, 0);
-    } else {
-      const p = {
-        boy: y.boy * (0.75 + 0.25 * canakAc), taban: 0.06, yukseklik: -0.12,
-        aci0: ara(0.35, 2.2, canakAc), aci1: ara(-0.4, 2.9, canakAc), kivrim: 0
+        yariAci = p.genislik / 2 * Math.pow(Math.sin(Math.PI * Math.min(0.999, 0.12 + f * 0.
