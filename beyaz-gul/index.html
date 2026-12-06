@@ -35,16 +35,16 @@ const AYARLAR = {
   parilti: 120,
   cipso: 20,
   yesilYaprak: 20,
-  sapSuresi: 0.9,
-  tomurcukSuresi: 0.75,
-  acilmaSuresi: 2.3,
+  sapSuresi: 0.7,
+  tomurcukSuresi: 0.5,
+  acilmaSuresi: 1.4,
   salinim: 1,
   kurdele: true,
-  golgeGucu: 0.42
+  golgeGucu: 0.38
 };
 
 const PALETLER = {
-  bordo: { ad: 'Bordo', zemin: ['#6e2434', '#3e111c', '#1a050a'], golge: '#7d4b58', kurdele: '#f3d7dc', toz: '255,225,232' },
+  bordo: { ad: 'Bordo', zemin: ['#6e2434', '#3e111c', '#1a050a'], golge: '#8c4a5d', kurdele: '#f3d7dc', toz: '255,225,232' },
   adacayi: { ad: 'Adaçayı', zemin: ['#7d9283', '#4e6556', '#26352b'], golge: '#7f8676', kurdele: '#efe6d2', toz: '255,244,220' },
   gece: { ad: 'Gece Mavisi', zemin: ['#3a4b6e', '#1b2640', '#080d1a'], golge: '#878491', kurdele: '#d9c7a0', toz: '255,240,210' },
   murdum: { ad: 'Mürdüm', zemin: ['#6c5878', '#3f3149', '#1c1422'], golge: '#857b88', kurdele: '#e8dccb', toz: '255,240,225' }
@@ -52,9 +52,9 @@ const PALETLER = {
 const VARSAYILAN_PALET = 'bordo';
 
 const RENK = {
-  icPembe: ['#df5d83', '#f79bb5', '#fffdf9'],
-  polenSap: '#e6dfb8',
-  polenUc: '#f09d24',
+  icPembe: ['#e25a82', '#f8a3bc', '#fffdf9'],
+  polenSap: '#efe8c2',
+  polenUc: '#f59e1b',
   yesil: ['#132a17', '#264f2c', '#447f45', '#86b874'],
   sap: ['#1d3a20', '#2f5a33', '#5c8f55']
 };
@@ -71,14 +71,12 @@ const zeminTuval = document.getElementById('zemin');
 const ctx = zeminTuval.getContext('2d');
 const gulTuval = document.getElementById('guller');
 const gl = gulTuval.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true });
-gl.getExtension('OES_standard_derivatives');
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 let W = 0, H = 0, olcek = 1, merkezX = 0, merkezY = 0;
 
 const sinirla = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const yumusak = x => 1 - Math.pow(1 - x, 3);
 const akici = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
-const gecis = (a, b, x) => { const t = sinirla((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const ilerleme = (t, bas, sure) => sinirla((t - bas) / sure);
 const ara = (a, b, k) => a + (b - a) * k;
 let tohum = 23;
@@ -88,7 +86,7 @@ const renkYaz = (c, a = 1) => 'rgba(' + (c[0] | 0) + ',' + (c[1] | 0) + ',' + (c
 const karistir = (a, b, k) => [ara(a[0], b[0], k), ara(a[1], b[1], k), ara(a[2], b[2], k)];
 
 const BAG = { x: 0, y: -0.5 };
-const KUBBE = { x: 0, y: 1.0, rx: 1.32, ry: 1.12 };
+const KUBBE = { x: 0, y: 1.0, rx: 1.25, ry: 1.05 };
 const TONLAR = [[1, 1, 1], [1, 0.985, 0.99], [0.99, 0.985, 1], [1, 0.992, 0.995]];
 const DETAY = { yuksek: [14, 12], dusuk: [10, 8] };
 
@@ -98,28 +96,28 @@ const GULLER = [];
   const altSinir = -0.15;
   for (let i = 0; i < n; i++) {
     const z = 1 - (i + 0.5) / n * (1 - altSinir);
-    const r = Math.sqrt(1 - z * z);
+    const r = Math.sqrt(Math.max(0, 1 - z * z));
     const a = i * 2.39996 + 0.9;
     const dx = Math.cos(a) * r;
     let dy = Math.sin(a) * r;
     if (dy < -0.5) dy = -0.5 + (dy + 0.5) * 0.45;
     const yon = [dx, dy * 0.9 + 0.45, z * 1.1 + 0.1];
-    const yl = Math.hypot(...yon);
+    const yl = Math.hypot(...yon) || 1;
     const kenar = r;
-    let hedef = 0.85 + rastgele() * 0.15;
-    let boy = (0.72 - 0.12 * kenar) * (0.9 + rastgele() * 0.24);
-    if (kenar > 0.78 && rastgele() < 0.45) { hedef = 0.35 + rastgele() * 0.3; boy *= 0.86; }
-    else if (rastgele() < 0.14) hedef = 0.6 + rastgele() * 0.2;
+    let hedef = 0.88 + rastgele() * 0.12;
+    let boy = (0.74 - 0.12 * kenar) * (0.92 + rastgele() * 0.22);
+    if (kenar > 0.78 && rastgele() < 0.45) { hedef = 0.45 + rastgele() * 0.3; boy *= 0.88; }
+    else if (rastgele() < 0.14) hedef = 0.65 + rastgele() * 0.2;
     const yuksek = z > 0.3;
     GULLER.push({
       x: KUBBE.x + dx * KUBBE.rx + (rastgele() - 0.5) * 0.08,
       y: KUBBE.y + dy * KUBBE.ry + (rastgele() - 0.5) * 0.08,
-      z: z * 0.95 + (rastgele() - 0.5) * 0.05,
+      z: z * 0.9 + (rastgele() - 0.5) * 0.05,
       boy, hedef,
-      egim: Math.min(0.85, Math.asin(yon[2] / yl)) + (rastgele() - 0.5) * 0.16,
+      egim: Math.min(0.85, Math.asin(sinirla(yon[2] / yl, -1, 1))) + (rastgele() - 0.5) * 0.16,
       yatik: -Math.atan2(yon[0], yon[1]) + (rastgele() - 0.5) * 0.15,
       yaw: rastgele() * Math.PI * 2,
-      gecikme: kenar * 0.6 + rastgele() * 0.35,
+      gecikme: kenar * 0.35 + rastgele() * 0.2,
       yaprak: 6,
       kivrim: 0.85 + rastgele() * 0.35,
       ton: TONLAR[Math.floor(rastgele() * TONLAR.length)],
@@ -127,8 +125,8 @@ const GULLER = [];
     });
   }
   GULLER.push({
-    x: KUBBE.x + 0.02, y: KUBBE.y - 0.35, z: 1.05, boy: 0.75, hedef: 1, egim: 0.78, yatik: 0.02,
-    yaw: 0.6, gecikme: 0.1, yaprak: 6, kivrim: 1, ton: TONLAR[0], izgara: DETAY.yuksek
+    x: KUBBE.x + 0.02, y: KUBBE.y - 0.35, z: 0.98, boy: 0.78, hedef: 1, egim: 0.78, yatik: 0.02,
+    yaw: 0.6, gecikme: 0.05, yaprak: 6, kivrim: 1, ton: TONLAR[0], izgara: DETAY.yuksek
   });
 })();
 
@@ -142,18 +140,18 @@ function yaprakTanimla(g) {
       t, tur: 0, icKatman,
       aci,
       tomurcuk: {
-        boy: icKatman ? 0.52 : 0.62,
+        boy: icKatman ? 0.55 : 0.65,
         taban: 0.015,
         yukseklik: -0.02,
         aci0: icKatman ? 0.04 : 0.08,
-        aci1: icKatman ? -0.25 : -0.45,
+        aci1: icKatman ? -0.22 : -0.4,
         kivrim: 0,
         rulo: 0,
         kase: 0,
-        genislik: icKatman ? 0.85 : 1.05
+        genislik: icKatman ? 0.9 : 1.1
       },
       acik: {
-        boy: (icKatman ? 1.05 : 1.24) * (0.94 + rastgele() * 0.12),
+        boy: (icKatman ? 1.08 : 1.26) * (0.94 + rastgele() * 0.12),
         taban: icKatman ? 0.02 : 0.035,
         yukseklik: -0.06,
         aci0: icKatman ? 0.14 : 0.28,
@@ -161,9 +159,9 @@ function yaprakTanimla(g) {
         kivrim: (icKatman ? 0.55 : 0.85) * g.kivrim,
         rulo: 0.08,
         kase: 0.7,
-        genislik: icKatman ? 1.15 : 1.38
+        genislik: icKatman ? 1.18 : 1.4
       },
-      baslama: icKatman ? 0.22 + rastgele() * 0.05 : 0.02 + rastgele() * 0.05
+      baslama: icKatman ? 0.15 + rastgele() * 0.05 : 0.01 + rastgele() * 0.05
     });
   }
   for (let i = 0; i < AYARLAR.canakYaprak; i++) {
@@ -242,4 +240,263 @@ function yuzeyKur(g, yi, aci, p, sekil) {
         const profil = Math.sin(Math.PI * Math.pow(sinirla(f * 0.92 + 0.05), 0.75)) * (1 - 0.48 * Math.pow(f, 2.2));
         yariAci = p.genislik * 0.5 * profil;
       } else {
-        yariAci = p.genislik / 2 * Math.pow(Math.sin(Math.PI * Math.min(0.999, 0.12 + f * 0.
+        yariAci = p.genislik / 2 * Math.pow(Math.sin(Math.PI * Math.min(0.999, 0.12 + f * 0.88)), 0.7) * (1 - f * 0.55);
+      }
+      const oluk = sekil === 0 ? (1 - uAbs * uAbs) * Math.sin(Math.PI * sinirla(f)) * p.boy * 0.055 * p.kase : 0;
+      const rulo = p.rulo * Math.pow(uAbs, 2.2) * Math.pow(f, 1.3);
+      const r = Math.max(rho + Math.cos(phiS) * (rulo + oluk), 0.004);
+      const hh = h - Math.sin(phiS) * (rulo + oluk);
+      const a = aci + u * yariAci;
+      const k = taban + i * (SV + 1) + j;
+      dizi[k * 3] = r * Math.cos(a); dizi[k * 3 + 1] = hh; dizi[k * 3 + 2] = r * Math.sin(a);
+      bilgi[k * 4] = j / SV;
+      bilgi[k * 4 + 1] = u;
+      bilgi[k * 4 + 2] = sekil === 0 ? p.t : 1;
+      bilgi[k * 4 + 3] = sekil;
+    }
+  }
+}
+
+function normalleriKur(g) {
+  const SU = g.su, SV = g.sv;
+  const d = g.konum, nr = g.normal;
+  for (let s = 0; s < g.yapraklar.length; s++) {
+    const tb = s * g.kose;
+    for (let i = 0; i <= SU; i++) for (let j = 0; j <= SV; j++) {
+      const i0 = Math.max(0, i - 1), i1 = Math.min(SU, i + 1), j0 = Math.max(0, j - 1), j1 = Math.min(SV, j + 1);
+      const p = (tb + i1 * (SV + 1) + j) * 3, m = (tb + i0 * (SV + 1) + j) * 3;
+      const q = (tb + i * (SV + 1) + j1) * 3, w = (tb + i * (SV + 1) + j0) * 3;
+      const ux = d[p] - d[m], uy = d[p + 1] - d[m + 1], uz = d[p + 2] - d[m + 2];
+      const vx = d[q] - d[w], vy = d[q + 1] - d[w + 1], vz = d[q + 2] - d[w + 2];
+      let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      const l = Math.hypot(nx, ny, nz) || 1;
+      const k = (tb + i * (SV + 1) + j) * 3;
+      nr[k] = nx / l; nr[k + 1] = ny / l; nr[k + 2] = nz / l;
+    }
+  }
+}
+
+function gulKur(g, zaman) {
+  const tomBas = AYARLAR.sapSuresi * 0.6 + g.gecikme * 0.35;
+  const tom = yumusak(ilerleme(zaman, tomBas, AYARLAR.tomurcukSuresi));
+  g.gorunur = tom > 0;
+  if (!g.gorunur) return;
+  const acBas = tomBas + AYARLAR.tomurcukSuresi * 0.6 + g.gecikme * 0.45;
+  const ac = ilerleme(zaman, acBas, AYARLAR.acilmaSuresi * (0.6 + 0.4 * g.hedef)) * g.hedef;
+  g.boyNow = g.boy * (0.35 + 0.65 * tom);
+  g.acNow = ac;
+  matrisKur(g, zaman);
+  const canakAc = akici(ilerleme(zaman, acBas - 0.2, 1.0)) * (0.4 + 0.6 * Math.min(1, g.hedef * 1.6));
+  const durum = ac * 1000 + canakAc;
+  const tepe = uygula(g, 0, -0.2, 0);
+  g.sapUcu = [tepe[0], tepe[1]];
+  if (durum === g.sonDurum) return;
+  g.sonDurum = durum;
+  g.yenilendi = true;
+  g.yapraklar.forEach((y, yi) => {
+    if (y.tur === 0) {
+      const k = akici(ilerleme(ac, y.baslama, 0.48));
+      const p = { t: y.t };
+      for (const ad in y.tomurcuk) p[ad] = ara(y.tomurcuk[ad], y.acik[ad], k);
+      yuzeyKur(g, yi, y.aci, p, 0);
+    } else {
+      const p = {
+        boy: y.boy * (0.75 + 0.25 * canakAc), taban: 0.06, yukseklik: -0.12,
+        aci0: ara(0.35, 2.2, canakAc), aci1: ara(-0.4, 2.9, canakAc), kivrim: 0.2 * canakAc, rulo: 0, kase: 0, genislik: 0.42
+      };
+      yuzeyKur(g, yi, y.aci, p, 1);
+    }
+  });
+  normalleriKur(g);
+}
+
+const KOSE_GLSL = `
+attribute vec3 aKonum;
+attribute vec3 aNormal;
+attribute vec4 aBilgi;
+uniform mat3 uDonus;
+uniform vec3 uYer;
+uniform vec2 uOlcek;
+uniform vec2 uKaydir;
+varying vec3 vNormal;
+varying vec4 vBilgi;
+void main() {
+  vec3 p = uDonus * aKonum + uYer;
+  vNormal = uDonus * aNormal;
+  vBilgi = aBilgi;
+  float zClip = clamp(-p.z * 0.08, -0.95, 0.95);
+  gl_Position = vec4(p.x * uOlcek.x + uKaydir.x, p.y * uOlcek.y + uKaydir.y, zClip, 1.0);
+}`;
+
+const PIKSEL_GLSL = `
+precision mediump float;
+varying vec3 vNormal;
+varying vec4 vBilgi;
+uniform vec3 uPembeDerin;
+uniform vec3 uPembeAcik;
+uniform vec3 uBeyaz;
+uniform vec3 uGolge;
+uniform vec3 uYesil0;
+uniform vec3 uYesil1;
+uniform vec3 uIsik;
+uniform float uAlfa;
+uniform vec3 uTon;
+void main() {
+  vec3 n = normalize(vNormal);
+  bool arka = !gl_FrontFacing;
+  if (arka) n = -n;
+  float f = vBilgi.x;
+  float u = vBilgi.y;
+  float t = vBilgi.z;
+  float yuz = abs(n.z);
+  float ndl = dot(n, uIsik);
+  float dif = clamp((ndl + 0.42) / 1.42, 0.0, 1.0);
+  dif += max(0.0, -n.y) * 0.18;
+  float kenar = 0.85 + 0.15 * sqrt(yuz);
+  vec3 renk;
+  if (vBilgi.w > 0.5) {
+    float l = (0.32 + 0.68 * dif) * kenar;
+    renk = mix(uYesil0, uYesil1, clamp(l, 0.0, 1.0));
+  } else {
+    float ortaDamar = 1.0 - smoothstep(0.0, 0.26, abs(u));
+    float icBolge = (1.0 - smoothstep(0.2, 0.9, f)) * (1.0 - smoothstep(0.4, 0.98, abs(u)));
+    float katmanEtki = mix(0.95, 0.5, smoothstep(0.2, 0.95, t));
+    float pembeMaske = clamp((icBolge * 0.96 + ortaDamar * (1.0 - smoothstep(0.25, 0.92, f)) * 0.6) * katmanEtki, 0.0, 1.0);
+    if (arka) pembeMaske *= 0.35;
+
+    vec3 beyazYapi = mix(vec3(0.985, 0.975, 0.972), uBeyaz, smoothstep(0.15, 0.85, f));
+    vec3 pembeTon = mix(uPembeDerin, uPembeAcik, smoothstep(0.05, 0.78, f));
+    vec3 taban = mix(beyazYapi, pembeTon, pembeMaske);
+
+    float damar = 1.0 - 0.015 * (0.5 + 0.5 * sin(u * 26.0 + f * 3.0)) * smoothstep(0.1, 0.95, f);
+    float ortaCizgi = 1.0 - 0.03 * ortaDamar * smoothstep(0.05, 0.85, f);
+    float l = (0.46 + 0.54 * dif) * kenar * damar * ortaCizgi;
+
+    vec3 golgeTon = mix(uGolge, vec3(0.92, 0.76, 0.81), 0.45);
+    renk = mix(golgeTon, taban, clamp(l * 1.06, 0.0, 1.0));
+    float gecirgen = max(0.0, -ndl) * smoothstep(0.25, 1.0, f) * 0.14;
+    renk += vec3(1.0, 0.92, 0.95) * gecirgen;
+    if (l > 0.86) renk = mix(renk, vec3(1.0, 0.995, 0.992), min(1.0, (l - 0.86) * 3.0));
+    float kenarCizgi = smoothstep(0.84, 0.99, max(abs(u), f));
+    renk = mix(renk, golgeTon * 0.88, kenarCizgi * 0.35);
+    renk *= uTon;
+  }
+  gl_FragColor = vec4(renk * uAlfa, uAlfa);
+}`;
+
+function golgelendirici(tur, kaynak) {
+  const s = gl.createShader(tur);
+  gl.shaderSource(s, kaynak); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const program = gl.createProgram();
+gl.attachShader(program, golgelendirici(gl.VERTEX_SHADER, KOSE_GLSL));
+gl.attachShader(program, golgelendirici(gl.FRAGMENT_SHADER, PIKSEL_GLSL));
+gl.linkProgram(program);
+gl.useProgram(program);
+const konumYeri = gl.getAttribLocation(program, 'aKonum');
+const normalYeri = gl.getAttribLocation(program, 'aNormal');
+const bilgiYeri = gl.getAttribLocation(program, 'aBilgi');
+const birim = ad => gl.getUniformLocation(program, ad);
+const rgb = h => hex(h).map(v => v / 255);
+gl.uniform3fv(birim('uPembeDerin'), rgb(RENK.icPembe[0]));
+gl.uniform3fv(birim('uPembeAcik'), rgb(RENK.icPembe[1]));
+gl.uniform3fv(birim('uBeyaz'), rgb(RENK.icPembe[2]));
+gl.uniform3fv(birim('uGolge'), rgb(palet.golge));
+gl.uniform3fv(birim('uYesil0'), rgb(RENK.yesil[0]));
+gl.uniform3fv(birim('uYesil1'), rgb(RENK.yesil[2]));
+gl.uniform3fv(birim('uIsik'), (() => { const v = [-0.52, 0.7, 0.5], l = Math.hypot(...v); return v.map(x => x / l); })());
+const olcekYeri = birim('uOlcek'), kaydirYeri = birim('uKaydir'), alfaYeri = birim('uAlfa');
+const donusYeri = birim('uDonus'), yerYeri = birim('uYer'), tonYeri = birim('uTon');
+
+const indeksler = {};
+GULLER.forEach(g => {
+  const anahtar = g.yapraklar.length + '_' + g.su + 'x' + g.sv;
+  if (!indeksler[anahtar]) {
+    const liste = [];
+    for (let s = 0; s < g.yapraklar.length; s++) {
+      for (let i = 0; i < g.su; i++) {
+        for (let j = 0; j < g.sv; j++) {
+          const a = s * g.kose + i * (g.sv + 1) + j;
+          const b = a + g.sv + 1;
+          liste.push(a, b, b + 1, a, b + 1, a + 1);
+        }
+      }
+    }
+    const tampon = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, tampon);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(liste), gl.STATIC_DRAW);
+    indeksler[anahtar] = tampon;
+  }
+  g.indeks = indeksler[anahtar];
+  g.ucgen = g.yapraklar.length * g.su * g.sv * 6;
+  g.tKonum = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, g.tKonum); gl.bufferData(gl.ARRAY_BUFFER, g.konum.byteLength, gl.DYNAMIC_DRAW);
+  g.tNormal = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, g.tNormal); gl.bufferData(gl.ARRAY_BUFFER, g.normal.byteLength, gl.DYNAMIC_DRAW);
+  g.tBilgi = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, g.tBilgi); gl.bufferData(gl.ARRAY_BUFFER, g.bilgi.byteLength, gl.DYNAMIC_DRAW);
+});
+gl.enable(gl.DEPTH_TEST);
+gl.enableVertexAttribArray(konumYeri);
+gl.enableVertexAttribArray(normalYeri);
+gl.enableVertexAttribArray(bilgiYeri);
+
+const GOLGE_KOSE = `
+attribute vec2 aKose;
+uniform vec2 uMerkez;
+uniform vec2 uYaricap;
+varying vec2 vYer;
+void main() {
+  vYer = aKose;
+  gl_Position = vec4(uMerkez + aKose * uYaricap, 0.0, 1.0);
+}`;
+const GOLGE_PIKSEL = `
+precision mediump float;
+varying vec2 vYer;
+uniform float uGuc;
+void main() {
+  float r = length(vYer);
+  float a = uGuc * pow(1.0 - smoothstep(0.0, 1.0, r), 1.6);
+  gl_FragColor = vec4(0.0, 0.0, 0.0, a);
+}`;
+const golgeProgrami = gl.createProgram();
+gl.attachShader(golgeProgrami, golgelendirici(gl.VERTEX_SHADER, GOLGE_KOSE));
+gl.attachShader(golgeProgrami, golgelendirici(gl.FRAGMENT_SHADER, GOLGE_PIKSEL));
+gl.linkProgram(golgeProgrami);
+const koseYeri = gl.getAttribLocation(golgeProgrami, 'aKose');
+const golgeMerkez = gl.getUniformLocation(golgeProgrami, 'uMerkez');
+const golgeYaricap = gl.getUniformLocation(golgeProgrami, 'uYaricap');
+const golgeGuc = gl.getUniformLocation(golgeProgrami, 'uGuc');
+const koseTamponu = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, koseTamponu);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+const CIZIM_SIRASI = GULLER.slice().sort((a, b) => a.z - b.z);
+
+function golgeCiz(g) {
+  gl.useProgram(golgeProgrami);
+  gl.disable(gl.DEPTH_TEST);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.disableVertexAttribArray(normalYeri);
+  gl.disableVertexAttribArray(bilgiYeri);
+  gl.bindBuffer(gl.ARRAY_BUFFER, koseTamponu);
+  gl.enableVertexAttribArray(koseYeri);
+  gl.vertexAttribPointer(koseYeri, 2, gl.FLOAT, false, 0, 0);
+  const x = g.yer[0] + 0.04, y = g.yer[1] - 0.06;
+  const acik = sinirla(g.acNow / 0.6);
+  const r = g.boyNow * (0.55 + 0.7 * acik);
+  gl.uniform2f(golgeMerkez, (merkezX + x * olcek) * 2 / W - 1, 1 - (merkezY - y * olcek) * 2 / H);
+  gl.uniform2f(golgeYaricap, r * olcek * 2 / W, r * olcek * 2 / H);
+  gl.uniform1f(golgeGuc, AYARLAR.golgeGucu * Math.min(1, g.boyNow / g.boy) * (0.25 + 0.75 * acik));
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.disableVertexAttribArray(koseYeri);
+  gl.disable(gl.BLEND);
+  gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(program);
+  gl.enableVertexAttribArray(konumYeri);
+  gl.enableVertexAttribArray(normalYeri);
+  gl.enableVertexAttribArray(bilgiYeri);
+}
+
+function gulleriCiz(zaman) {
+  gl.viewport(0, 0, gulTuval.width, gulTuval.height);
+  gl
